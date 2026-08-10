@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b1f3a" />
+<title>Bloco de Anotações - Professor Moreira</title>
+<style>
+:root{
+  --bg:#eef3f8;
+  --panel:#ffffff;
+  --ink:#152033;
+  --muted:#637083;
+  --brand:#0b1f3a;
+  --brand2:#153e70;
+  --accent:#d5222a;
+  --line:#d8e0ea;
+  --shadow:0 10px 30px rgba(14,31,53,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;overscroll-behavior:none}
+body{min-height:100vh}
+header{
+  background:linear-gradient(135deg,var(--brand),var(--brand2));
+  color:#fff;padding:16px 14px 14px;position:sticky;top:0;z-index:30;
+  box-shadow:0 4px 14px rgba(0,0,0,.18)
+}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:980px;margin:auto}
+.brand h1{font-size:20px;margin:0;font-weight:800;line-height:1.1}
+.brand small{display:block;margin-top:4px;opacity:.9;font-size:12px}
+.badge{background:var(--accent);padding:8px 10px;border-radius:999px;font-weight:800;font-size:11px;white-space:nowrap}
+main{max-width:980px;margin:0 auto;padding:12px 10px 28px}
+.card{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.section-title{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--line);font-weight:800}
+.tools{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;
+  background:#f8fafc;border-bottom:1px solid var(--line)
+}
+button,.tool{
+  min-height:46px;border:none;border-radius:12px;background:#fff;border:1px solid #d6deea;
+  color:var(--ink);font-weight:800;font-size:13px;padding:8px 6px;cursor:pointer
+}
+button:active{transform:scale(.98)}
+button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.danger{background:#fff2f2;color:#a30f15;border-color:#ffd1d3}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.secondary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-bottom:1px solid var(--line)}
+.control{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px}
+.control label{display:block;font-weight:800;font-size:12px;margin-bottom:7px;color:#435167}
+.color-row{display:flex;gap:8px;flex-wrap:wrap}
+.color-dot{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #c9d3df;cursor:pointer}
+.color-dot.active{box-shadow:0 0 0 3px #22334d}
+input[type=range]{width:100%}
+.canvas-wrap{
+  position:relative;background:#fff;touch-action:none;overflow:hidden;
+  background-image:
+    linear-gradient(#edf1f6 1px, transparent 1px),
+    linear-gradient(90deg,#edf1f6 1px, transparent 1px);
+  background-size:24px 24px;
+}
+canvas{display:block;width:100%;height:58vh;min-height:420px;touch-action:none}
+.statusbar{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;background:#fbfcfe;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.text-area{padding:12px}
+input.title{
+  width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 12px;font-size:16px;font-weight:800;margin-bottom:8px;outline:none
+}
+textarea{
+  width:100%;min-height:180px;border:1px solid var(--line);border-radius:12px;padding:12px;
+  resize:vertical;font-size:16px;line-height:1.5;outline:none;color:var(--ink)
+}
+.footer-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+  background:#101828;color:#fff;padding:11px 15px;border-radius:999px;font-size:13px;font-weight:700;
+  opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:90%;text-align:center
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:560px){
+  .tools{grid-template-columns:repeat(3,1fr)}
+  .controls{grid-template-columns:1fr}
+  .brand h1{font-size:18px}
+  canvas{height:55vh;min-height:390px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div>
+      <h1>📝 Bloco de Anotações</h1>
+      <small>Curso de Contabilidade Professor Moreira</small>
+    </div>
+    <div class="badge">MOBILE</div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="section-title">
+      <span>✍️ Caderno Digital</span>
+      <span id="modeLabel" style="font-size:12px;color:#637083">Caneta ativa</span>
+    </div>
+
+    <div class="tools">
+      <button id="penBtn" class="active">✏️ Caneta</button>
+      <button id="eraserBtn">🧽 Borracha</button>
+      <button id="undoBtn">↶ Desfazer</button>
+      <button id="redoBtn">↷ Refazer</button>
+      <button id="saveBtn" class="secondary">💾 Salvar</button>
+      <button id="exportBtn">🖼️ PNG</button>
+      <button id="clearBtn" class="danger">🗑️ Limpar</button>
+      <button id="fullscreenBtn">⛶ Tela cheia</button>
+    </div>
+
+    <div class="controls">
+      <div class="control">
+        <label>Cor da caneta</label>
+        <div class="color-row" id="colors">
+          <div class="color-dot active" data-color="#111827" style="background:#111827"></div>
+          <div class="color-dot" data-color="#d5222a" style="background:#d5222a"></div>
+          <div class="color-dot" data-color="#0b57d0" style="background:#0b57d0"></div>
+          <div class="color-dot" data-color="#12833c" style="background:#12833c"></div>
+          <div class="color-dot" data-color="#7b2cbf" style="background:#7b2cbf"></div>
+        </div>
+      </div>
+      <div class="control">
+        <label>Espessura: <span id="sizeValue">4</span> px</label>
+        <input id="sizeRange" type="range" min="1" max="28" value="4">
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="board"></canvas>
+    </div>
+
+    <div class="statusbar">
+      <span id="saveStatus">Salvamento automático ativado</span>
+      <span id="dateStatus"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><span>⌨️ Anotação digitada</span></div>
+    <div class="text-area">
+      <input id="noteTitle" class="title" placeholder="Título da anotação..." />
+      <textarea id="noteText" placeholder="Digite aqui suas observações, fórmulas, lembretes e resumos..."></textarea>
+    </div>
+    <div class="footer-actions">
+      <button id="copyBtn">📋 Copiar texto</button>
+      <button id="clearTextBtn" class="danger">🗑️ Limpar texto</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d', {willReadFrequently:true});
+const wrap = document.getElementById('canvasWrap');
+
+let drawing = false;
+let mode = 'pen';
+let color = '#111827';
+let size = 4;
+let undoStack = [];
+let redoStack = [];
+let autosaveTimer = null;
+
+const penBtn = document.getElementById('penBtn');
+const eraserBtn = document.getElementById('eraserBtn');
+const undoBtn = document.getElementById('undoBtn');
+const redoBtn = document.getElementById('redoBtn');
+const saveBtn = document.getElementById('saveBtn');
+const clearBtn = document.getElementById('clearBtn');
+const exportBtn = document.getElementById('exportBtn');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+const modeLabel = document.getElementById('modeLabel');
+const sizeRange = document.getElementById('sizeRange');
+const sizeValue = document.getElementById('sizeValue');
+const noteTitle = document.getElementById('noteTitle');
+const noteText = document.getElementById('noteText');
+const toast = document.getElementById('toast');
+const saveStatus = document.getElementById('saveStatus');
+const dateStatus = document.getElementById('dateStatus');
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),1600);
+}
+
+function setupCanvas(){
+  const old = document.createElement('canvas');
+  old.width = canvas.width; old.height = canvas.height;
+  if(canvas.width && canvas.height) old.getContext('2d').drawImage(canvas,0,0);
+
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if(old.width){
+    ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,rect.height);
+  } else {
+    loadCanvas();
+  }
+}
+
+function snapshot(){
+  try { return canvas.toDataURL('image/png'); } catch(e){ return null; }
+}
+function pushUndo(){
+  const s = snapshot();
+  if(s){ undoStack.push(s); if(undoStack.length>30) undoStack.shift(); redoStack=[]; }
+}
+function restore(data){
+  const img = new Image();
+  img.onload = ()=>{
+    const rect = canvas.getBoundingClientRect();
+    ctx.clearRect(0,0,rect.width,rect.height);
+    ctx.drawImage(img,0,0,rect.width,rect.height);
+  };
+  img.src = data;
+}
+function pointFromEvent(e){
+  const rect = canvas.getBoundingClientRect();
+  return {x:e.clientX-rect.left, y:e.clientY-rect.top};
+}
+function startDraw(e){
+  e.preventDefault();
+  pushUndo();
+  drawing = true;
+  const p=pointFromEvent(e);
+  ctx.beginPath(); ctx.moveTo(p.x,p.y);
+}
+function draw(e){
+  if(!drawing) return;
+  e.preventDefault();
+  const p=pointFromEvent(e);
+  ctx.lineWidth = mode==='eraser' ? Math.max(size*3,16) : size;
+  ctx.strokeStyle = mode==='eraser' ? 'rgba(0,0,0,1)' : color;
+  ctx.globalCompositeOperation = mode==='eraser' ? 'destination-out' : 'source-over';
+  ctx.lineTo(p.x,p.y); ctx.stroke();
+}
+function endDraw(e){
+  if(!drawing) return;
+  drawing=false;
+  ctx.closePath();
+  ctx.globalCompositeOperation='source-over';
+  scheduleSave();
+}
+
+canvas.addEventListener('pointerdown', startDraw);
+canvas.addEventListener('pointermove', draw);
+window.addEventListener('pointerup', endDraw);
+canvas.addEventListener('pointercancel', endDraw);
+
+penBtn.onclick=()=>{
+  mode='pen'; penBtn.classList.add('active'); eraserBtn.classList.remove('active');
+  modeLabel.textContent='Caneta ativa';
+};
+eraserBtn.onclick=()=>{
+  mode='eraser'; eraserBtn.classList.add('active'); penBtn.classList.remove('active');
+  modeLabel.textContent='Borracha ativa';
+};
+
+document.querySelectorAll('.color-dot').forEach(el=>{
+  el.onclick=()=>{
+    color=el.dataset.color;
+    document.querySelectorAll('.color-dot').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+    mode='pen'; penBtn.classList.add('active'); eraserBtn.classList.remove('active');
+    modeLabel.textContent='Caneta ativa';
+  };
+});
+sizeRange.oninput=()=>{size=+sizeRange.value; sizeValue.textContent=size;};
+
+undoBtn.onclick=()=>{
+  if(!undoStack.length) return showToast('Nada para desfazer');
+  const current=snapshot(); if(current) redoStack.push(current);
+  restore(undoStack.pop()); scheduleSave();
+};
+redoBtn.onclick=()=>{
+  if(!redoStack.length) return showToast('Nada para refazer');
+  const current=snapshot(); if(current) undoStack.push(current);
+  restore(redoStack.pop()); scheduleSave();
+};
+
+clearBtn.onclick=()=>{
+  if(!confirm('Limpar toda a área escrita à mão?')) return;
+  pushUndo();
+  const rect=canvas.getBoundingClientRect();
+  ctx.clearRect(0,0,rect.width,rect.height);
+  scheduleSave(); showToast('Quadro limpo');
+};
+
+function saveAll(show=true){
+  try{
+    localStorage.setItem('pm_board', snapshot() || '');
+    localStorage.setItem('pm_title', noteTitle.value);
+    localStorage.setItem('pm_text', noteText.value);
+    localStorage.setItem('pm_saved_at', new Date().toISOString());
+    saveStatus.textContent='Salvo neste aparelho';
+    dateStatus.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    if(show) showToast('Anotações salvas');
+  }catch(e){
+    saveStatus.textContent='Não foi possível salvar';
+    if(show) showToast('Falha ao salvar no aparelho');
+  }
+}
+function scheduleSave(){
+  saveStatus.textContent='Salvando...';
+  clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(()=>saveAll(false),500);
+}
+saveBtn.onclick=()=>saveAll(true);
+
+function loadCanvas(){
+  const data=localStorage.getItem('pm_board');
+  if(data) restore(data);
+}
+function loadAll(){
+  noteTitle.value=localStorage.getItem('pm_title')||'';
+  noteText.value=localStorage.getItem('pm_text')||'';
+  const t=localStorage.getItem('pm_saved_at');
+  if(t) dateStatus.textContent=new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+noteTitle.addEventListener('input',scheduleSave);
+noteText.addEventListener('input',scheduleSave);
+
+document.getElementById('copyBtn').onclick=async()=>{
+  const txt=(noteTitle.value?noteTitle.value+'\n\n':'')+noteText.value;
+  if(!txt.trim()) return showToast('Não há texto para copiar');
+  try{ await navigator.clipboard.writeText(txt); showToast('Texto copiado');}
+  catch(e){ showToast('Selecione e copie manualmente');}
+};
+document.getElementById('clearTextBtn').onclick=()=>{
+  if(!confirm('Limpar o título e o texto digitado?')) return;
+  noteTitle.value=''; noteText.value=''; scheduleSave(); showToast('Texto limpo');
+};
+
+exportBtn.onclick=()=>{
+  const out=document.createElement('canvas');
+  const rect=canvas.getBoundingClientRect();
+  out.width=Math.round(rect.width*2);
+  out.height=Math.round(rect.height*2);
+  const o=out.getContext('2d');
+  o.fillStyle='#ffffff'; o.fillRect(0,0,out.width,out.height);
+  o.drawImage(canvas,0,0,out.width,out.height);
+  const a=document.createElement('a');
+  a.download='anotacao-professor-moreira.png';
+  a.href=out.toDataURL('image/png');
+  a.click();
+  showToast('Imagem gerada');
+};
+
+fullscreenBtn.onclick=async()=>{
+  try{
+    if(!document.fullscreenElement) await wrap.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(e){showToast('Tela cheia não suportada');}
+};
+
+window.addEventListener('resize',()=>setTimeout(setupCanvas,120));
+window.addEventListener('beforeunload',()=>saveAll(false));
+
+loadAll();
+setTimeout(setupCanvas,80);
+</script>
+</body>
+</html>
